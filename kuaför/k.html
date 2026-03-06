@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Güzellik Randevu Pazarı</title>
+    <link rel="stylesheet" href="k.css">
+</head>
+<body>
+    <!-- MÜŞTERI GİRİŞ SAYFASI -->
+    <div id="loginPage" class="page active">
+        <div class="login-container">
+            <h1>💎 Güzellik Randevu Pazarı</h1>
+            <p>Hoşgeldiniz!</p>
+            
+            <form onsubmit="handleLogin(event)" class="login-form">
+                <div class="form-group">
+                    <label>Adınız</label>
+                    <input type="text" id="loginName" placeholder="Adınızı girin" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>Telefon Numarası</label>
+                    <input type="tel" id="loginPhone" placeholder="05XX XXX XXXX" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>Başlangıç Kredisi (₺)</label>
+                    <input type="number" id="loginCredit" placeholder="Örn: 1000" value="1000" min="100" step="100" required>
+                </div>
+                
+                <button type="submit" class="btn btn-primary">Giriş Yap</button>
+            </form>
+            
+            <p class="admin-link">Dükkan sahibi misiniz? <a href="#" onclick="showAdminLoginForm()">Admin Giriş</a></p>
+            <p class="info-text">Kredi ile randevu alın ve son dakika fırsatlarından yararlanın</p>
+        </div>
+    </div>
+
+    <!-- ADMIN GİRİŞ SAYFASI -->
+    <div id="adminLoginPage" class="page">
+        <div class="login-container">
+            <h1>👨‍💼 Admin Paneli</h1>
+            <p>Dükkan Sahibi Girişi</p>
+            
+            <form onsubmit="handleAdminLogin(event)" class="login-form">
+                <div class="form-group">
+                    <label>Admin Şifresi</label>
+                    <input type="password" id="adminPassword" placeholder="Şifreyi girin" required>
+                </div>
+                
+                <button type="submit" class="btn btn-primary">Admin Giriş Yap</button>
+            </form>
+            
+            <p class="admin-link"><a href="#" onclick="showLoginForm()">Müşteri Girişine Dön</a></p>
+        </div>
+    </div>
+
+    <!-- MÜŞTERI ANA SAYFASI -->
+    <div id="customerPage" class="page">
+        <header class="header">
+            <div class="header-left">
+                <h1>💎 Güzellik Randevu Pazarı</h1>
+            </div>
+            <div class="header-right">
+                <div class="balance-display" onclick="showBalanceModal()">
+                    Bakiye: <span id="balanceDisplay">₺1000</span> 💳
+                </div>
+                <button class="btn btn-logout" onclick="handleLogout()">Çıkış</button>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <section class="filters-section">
+                <div class="filter-group">
+                    <label>Hizmet Türü:</label>
+                    <select id="serviceFilter" onchange="filterAppointments()">
+                        <option value="">Tümü</option>
+                        <option value="haircut">✂️ Saç Kesimi</option>
+                        <option value="coloring">🎨 Saç Boyama</option>
+                        <option value="highlights">✨ Saç Röfle</option>
+                        <option value="keratin">💆 Keratin Bakımı</option>
+                        <option value="nails">💅 Protez Tırnak</option>
+                        <option value="manicure">💄 Manikür</option>
+                        <option value="pedicure">👣 Pedikür</option>
+                        <option value="lashes">👁️ İpek Kirpik</option>
+                        <option value="eyebrow">🌙 Kaş Alımı</option>
+                        <option value="massage">🧖 Masaj</option>
+                        <option value="facial">🧴 Yüz Bakımı</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label>Salon:</label>
+                    <select id="salonFilter" onchange="filterAppointments()">
+                        <option value="">Tümü</option>
+                        <option value="salon1">👑 Güzellik Sarayı</option>
+                        <option value="salon2">💎 Lüks Güzellik Merkezi</option>
+                        <option value="salon3">🌟 Modern Kuaför Studio</option>
+                        <option value="salon4">✨ Estetik Merkezi</option>
+                        <option value="salon5">🎀 Premium Beauty</option>
+                        <option value="salon6">💫 Zen Spa Center</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label>Durum:</label>
+                    <select id="statusFilter" onchange="filterAppointments()">
+                        <option value="">Tümü</option>
+                        <option value="available">✓ Müsait</option>
+                        <option value="transferable">⚡ Devralınabilir</option>
+                    </select>
+                </div>
+            </section>
+
+            <section id="appointmentsList" class="appointments-grid">
+                <!-- Randevular buraya yüklenir -->
+            </section>
+        </main>
+    </div>
+
+    <!-- ADMIN PANELI -->
+    <div id="adminPage" class="page">
+        <header class="header">
+            <div class="header-left">
+                <h1>👨‍💼 Admin Paneli - Dükkan Sahibi</h1>
+            </div>
+            <div class="header-right">
+                <button class="btn btn-logout" onclick="handleLogout()">Çıkış</button>
+            </div>
+        </header>
+
+        <main class="admin-main">
+            <div class="admin-container">
+                <!-- TAKVİM GÖRÜNÜMÜ -->
+                <section class="calendar-section">
+                    <h2>📅 Randevu Takvimi</h2>
+                    <div class="calendar-controls">
+                        <button onclick="previousDay()" class="btn-nav">← Önceki</button>
+                        <h3 id="currentDate"></h3>
+                        <button onclick="nextDay()" class="btn-nav">Sonraki →</button>
+                    </div>
+                    <div id="calendarView" class="calendar-grid">
+                        <!-- Takvim burada oluşturulur -->
+                    </div>
+                </section>
+
+                <!-- MÜŞTERI BİLGİLERİ -->
+                <section class="customers-section">
+                    <h2>👥 Müşteri Bilgileri</h2>
+                    <div id="customersList" class="customers-list">
+                        <!-- Müşteriler burada listelenir -->
+                    </div>
+                </section>
+
+                <!-- MESAJLAR -->
+                <section class="messages-section">
+                    <h2>💬 Müşteri Mesajları</h2>
+                    <div id="messagesList" class="messages-list">
+                        <!-- Mesajlar burada listelenir -->
+                    </div>
+                </section>
+
+                <!-- ONAY BEKLEYENLER -->
+                <section class="pending-section">
+                    <h2>⏳ Onay Bekleyen Devirler</h2>
+                    <div id="pendingTransfers" class="pending-list">
+                        <!-- Onay bekleyen devirler burada listelenir -->
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- BAKİYE MODAL -->
+    <div id="balanceModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeBalanceModal()">&times;</span>
+            <h2>💳 Bakiye Yönetimi</h2>
+            
+            <div class="balance-section">
+                <div class="current-balance">
+                    <p>Mevcut Bakiye</p>
+                    <h3 id="currentBalance">₺0</h3>
+                </div>
+            </div>
+
+            <div class="credit-section">
+                <h3>Kredi Yükle</h3>
+                <div class="credit-form">
+                    <div class="form-group">
+                        <label>Yüklenecek Miktar (₺)</label>
+                        <input type="number" id="creditAmount" placeholder="Örn: 500" min="10" step="10">
+                    </div>
+                    <div class="form-group">
+                        <label>Kart Sahibi Adı</label>
+                        <input type="text" id="cardName" placeholder="Adınız Soyadınız">
+                    </div>
+                    <div class="form-group">
+                        <label>Kart Numarası</label>
+                        <input type="text" id="cardNumber" placeholder="1234 5678 9012 3456" maxlength="19">
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Son Kullanma (AA/YY)</label>
+                            <input type="text" id="cardExpiry" placeholder="12/25" maxlength="5">
+                        </div>
+                        <div class="form-group">
+                            <label>CVV</label>
+                            <input type="text" id="cardCVV" placeholder="123" maxlength="3">
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" onclick="addCredit()">Kredi Yükle</button>
+                </div>
+            </div>
+
+            <div class="transactions-section">
+                <h3>İşlem Geçmişi</h3>
+                <div id="transactionsList" class="transactions-list">
+                    <!-- İşlemler burada listelenir -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- RANDEVU DETAY MODAL -->
+    <div id="appointmentModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeAppointmentModal()">&times;</span>
+            <div id="appointmentDetail"></div>
+        </div>
+    </div>
+
+    <!-- MÜŞTERİ DETAY MODAL (ADMIN) -->
+    <div id="customerDetailModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeCustomerDetailModal()">&times;</span>
+            <div id="customerDetail"></div>
+        </div>
+    </div>
+
+    <!-- MESAJ GÖNDER MODAL -->
+    <div id="sendMessageModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeMessageModal()">&times;</span>
+            <h2>💬 Mesaj Gönder</h2>
+            <form onsubmit="sendMessage(event)" class="message-form">
+                <div class="form-group">
+                    <label>Alıcı</label>
+                    <input type="text" id="messageRecipient" readonly>
+                </div>
+                <div class="form-group">
+                    <label>Mesaj</label>
+                    <textarea id="messageText" placeholder="Mesajınızı yazın..." rows="5"></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">Gönder</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ONAY MODAL (ÇAKIŞAN DEVİRLER) -->
+    <div id="approvalModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeApprovalModal()">&times;</span>
+            <h2>⏳ Devir Onayı</h2>
+            <div id="approvalDetail"></div>
+        </div>
+    </div>
+
+    <script src="k.js"></script>
+</body>
+</html>
